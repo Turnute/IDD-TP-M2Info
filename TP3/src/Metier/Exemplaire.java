@@ -1,17 +1,17 @@
-package TP3.A_ObjetMetier;
+package Metier;
 
 public class Exemplaire {
     // ATTRIBUTS
     private Integer _id;
-    private Integer _prix;
+    private Double _prix;
     private Livre _duLivre;
     private Personne _emprunteur;
 
     // GETTERS & SETTERS
     public Integer getId() { return _id; }
     public void setId(Integer id) { _id = id; }
-    public Integer getPrix() { return _prix; }
-    public void setPrix(Integer prix) { _prix = prix; }
+    public Double getPrix() { return _prix; }
+    public void setPrix(Double prix) { _prix = prix; }
     public Livre getDuLivre() { return _duLivre; }
     public void setDuLivre(Livre duLivre) { _duLivre = duLivre; }
     public Personne getEmprunteur() { return _emprunteur; }

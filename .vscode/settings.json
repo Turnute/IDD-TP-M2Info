@@ -1,0 +1,10 @@
+{
+    "java.project.sourcePaths": [
+        "TP3/src",
+        "TP3/test"
+    ],
+    "java.project.outputPath": "TP3/bin",
+    "java.project.referencedLibraries": [
+        "TP3/lib/**/*.jar"
+    ]
+}

@@ -1,4 +1,18 @@
+# Ressources fournies par le cours
 .scripts
 .sujets
-.compte-rendus
-TP3/A_ObjetMetier/Data
+/TP3/test/AllTests/
+/TP3/sql/
+
+# Java
+*.class
+*.jar
+bin/
+target/
+build/
+
+# Connexion Oracle
+.env
+.env.*
+!.env.example
+**/db.properties

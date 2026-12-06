@@ -1,13 +1,14 @@
-package TP3.A_ObjetMetier;
+package Metier;
 
+import java.util.ArrayList;
 import java.util.List;
 
-class Personne {
+public class Personne {
     // ATTRIBUTS
     private Integer _id;
     private String _nom;
     private String _prenom;
-    private List<Exemplaire> _exemplaires;
+    private List<Exemplaire> _exemplaires  = new ArrayList<>();;
 
     // GETTERS & SETTERS
     public Integer getId() { return _id; }
@@ -16,6 +17,8 @@ class Personne {
     public void setNom(String nom) { _nom = nom; }
     public String getPrenom() { return _prenom; }
     public void setPrenom(String prenom) { _prenom = prenom; }
+    public List<Exemplaire> getExemplairesEmpruntes() { return _exemplaires; }
+    public void setExemplairesEmpruntes(List<Exemplaire> exemplaires) { _exemplaires = exemplaires; }
 
     // METHODES
     public void addExemplaireEmprunte(Exemplaire e) { _exemplaires.add(e); }
