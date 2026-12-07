@@ -8,7 +8,7 @@ public class Personne {
     private Integer _id;
     private String _nom;
     private String _prenom;
-    private List<Exemplaire> _exemplaires  = new ArrayList<>();;
+    private List<Exemplaire> _exemplaires  = new ArrayList<>(); // Liste d'exemplaires de livres empruntés par cette personne
 
     // GETTERS & SETTERS
     public Integer getId() { return _id; }

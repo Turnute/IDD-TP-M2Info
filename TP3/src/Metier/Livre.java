@@ -7,7 +7,7 @@ public class Livre {
     // ATTRIBUTS
     private Integer _ISBN;
     private String _titre;
-    private List<Exemplaire> _exemplaires = new ArrayList<>();
+    private List<Exemplaire> _exemplaires = new ArrayList<>();  // Liste d'exemplaires existants pour ce livre
     
     // GETTERS & SETTERS
     public Integer getISBN() { return _ISBN; }

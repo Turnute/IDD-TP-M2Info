@@ -4,8 +4,8 @@ public class Exemplaire {
     // ATTRIBUTS
     private Integer _id;
     private Double _prix;
-    private Livre _duLivre;
-    private Personne _emprunteur;
+    private Livre _duLivre;         // Stocke un objet Livre pour cet exemplaire (foreign key)
+    private Personne _emprunteur;   // Stocke un objet Personne pour cet exemplaire (foreign key)
 
     // GETTERS & SETTERS
     public Integer getId() { return _id; }
