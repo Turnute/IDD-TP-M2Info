@@ -8,8 +8,8 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 public class OracleDAOFactory implements DAOFactory {
-    private static Connection connection;   // Token de connexion à la BD Oracle
-    private String propertiesPath = "TP3/db.properties"; // Chemin d'accès au fichier properties (à changer selon la config utilisateur)
+    private static Connection _connection;   // Token de connexion à la BD Oracle
+    private String _propertiesPath = "TP3/db.properties"; // Chemin d'accès au fichier properties (à changer selon la config utilisateur)
 
     @Override
     public OracleLivreDAO getLivreDAO() {
@@ -18,25 +18,25 @@ public class OracleDAOFactory implements DAOFactory {
 
     // Méthode de connexion à la BD Oracle
     public Connection getConnection() throws SQLException {
-        if (connection == null) {
+        if (_connection == null) {
             Properties config = new Properties();   // Configuration nécessaire à la connexion
 
             // Charge le fichier de config
-            try (FileInputStream file = new FileInputStream(propertiesPath)) {
+            try (FileInputStream file = new FileInputStream(_propertiesPath)) {
                 config.load(file);
             } catch (IOException e) {
-                throw new SQLException("Impossible de lire " + propertiesPath, e);
+                throw new SQLException("Impossible de lire " + _propertiesPath, e);
             }
 
             // Crée la connexion avec le fichier chargé
-            connection = DriverManager.getConnection(
+            _connection = DriverManager.getConnection(
                 config.getProperty("url"),
                 config.getProperty("user"),
                 config.getProperty("password")
             );
         }
 
-        return connection;
+        return _connection;
 
     }
 }
