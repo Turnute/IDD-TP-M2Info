@@ -8,6 +8,8 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 import DAO.Interfaces.DAOFactory;
+import DAO.Interfaces.ExemplaireDAO;
+import DAO.Interfaces.PersonneDAO;
 
 public class OracleDAOFactory implements DAOFactory {
     private static Connection _connection;   // Token de connexion à la BD Oracle
@@ -15,7 +17,17 @@ public class OracleDAOFactory implements DAOFactory {
 
     @Override
     public OracleLivreDAO getLivreDAO() {
-         return new OracleLivreDAO(this); 
+        return new OracleLivreDAO(this); 
+    }
+
+    @Override
+    public PersonneDAO getPersonneDAO() {
+        return new OraclePersonneDAO(this); 
+    }
+
+    @Override
+    public ExemplaireDAO getExemplaireDAO() {
+        return new OracleExemplaireDAO(this); 
     }
 
     // Méthode de connexion à la BD Oracle
