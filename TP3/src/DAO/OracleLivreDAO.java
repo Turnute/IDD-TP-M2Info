@@ -3,8 +3,14 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
+import Metier.Exemplaire;
 import Metier.Livre;
+import Metier.Personne;
 
 public class OracleLivreDAO implements LivreDAO {
 	private OracleDAOFactory _factory;
@@ -52,5 +58,91 @@ public class OracleLivreDAO implements LivreDAO {
 		cmd.setInt(1, livre.getISBN());
 
 		return cmd.executeUpdate() == 1;
+	}
+
+	@Override
+	public Livre loadLivre(Integer isbn) throws SQLException {
+		Connection c = _factory.getConnection();
+        Statement cmd = c.createStatement();
+
+		// Requête : récupère le livre et tous ses exemplaires
+		String req = "SELECT L.*, E.ID AS IDExemplaire, E.Prix, P.ID AS IDPersonne, P.Nom, P.Prenom "
+				+ "FROM Livre L "
+				+ "LEFT JOIN Exemplaire E ON L.ISBN = E.DULIVRE "
+				+ "LEFT JOIN Personne P ON E.Emprunteur = P.ID "
+				+ "WHERE L.ISBN = " + isbn;
+        ResultSet rs = cmd.executeQuery(req);
+
+		// Si le livre n'existe pas
+		if(!rs.next())
+			return null;
+
+		// Charge d'abord ce qu'on connait du livre
+		Livre l = new Livre();
+		l.setISBN(isbn);
+		l.setTitre(rs.getString("titre"));
+
+		// Boucle des exemplaires : tant qu'il reste une ligne à vérifier, rs.next() = true.
+		// On arrivera forcément à faux en fin de requête.
+		do {
+			// Si l'exemplaire existe
+			if (rs.getObject("IDExemplaire") != null) {
+				// Charge l'exemplaire
+				Exemplaire e = new Exemplaire();
+				e.setId(rs.getInt("IDExemplaire"));
+				e.setPrix(rs.getDouble("Prix"));
+				e.setDuLivre(l);
+
+				// Si l'emprunteur existe
+				if(rs.getObject("IDPersonne") != null) {
+					// Charge la personne
+					Personne p = new Personne();
+					p.setId(rs.getInt("IDPersonne"));
+					p.setNom(rs.getString("Nom"));
+					p.setPrenom(rs.getString("Prenom"));
+
+					e.setEmprunteur(p);
+					p.addExemplaireEmprunte(e);
+				}
+
+				l.addExemplaire(e);	// Insertion dans les exemplaires du livre
+			}
+		} while(rs.next());
+
+		return l;
+	}
+
+	@Override
+	// Renvoie une liste de livres selon un critère
+	// Lazy loading sur le critère titre : on récupère pas les exemplaires
+	public List<Livre> findLivres(Livre livre) throws SQLException {
+		List<Livre> result = new ArrayList<>();
+
+		if (livre.getISBN() != null) {
+			Livre l = loadLivre(livre.getISBN());
+			if (l != null)
+				result.add(l);
+		}
+		else if (livre.getTitre() != null) {
+			Connection c = _factory.getConnection();
+			String req = "SELECT * FROM Livre WHERE Titre = ?";
+			PreparedStatement cmd = c.prepareStatement(req);
+			cmd.setString(1, livre.getTitre());
+
+			ResultSet rs = cmd.executeQuery();
+
+			while(rs.next()) {
+				Livre l = new Livre();
+				l.setISBN(rs.getInt("ISBN"));
+				l.setTitre(rs.getString("Titre"));
+
+				result.add(l);
+			}
+
+			rs.close();
+			cmd.close();
+		}
+
+		return result;
 	}
 }
