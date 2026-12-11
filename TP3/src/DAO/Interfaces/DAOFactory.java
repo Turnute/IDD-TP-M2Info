@@ -1,4 +1,4 @@
-package DAO;
+package DAO.Interfaces;
 
 public interface DAOFactory {
     abstract LivreDAO getLivreDAO();

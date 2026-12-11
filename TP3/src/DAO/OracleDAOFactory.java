@@ -7,6 +7,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+import DAO.Interfaces.DAOFactory;
+
 public class OracleDAOFactory implements DAOFactory {
     private static Connection _connection;   // Token de connexion à la BD Oracle
     private String _propertiesPath = "TP3/db.properties"; // Chemin d'accès au fichier properties (à changer selon la config utilisateur)

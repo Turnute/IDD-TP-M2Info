@@ -1,6 +1,7 @@
 package DAOTests;
 
 import DAO.*;
+import DAO.Interfaces.LivreDAO;
 import Metier.*;
 
 import static org.junit.jupiter.api.Assertions.*;

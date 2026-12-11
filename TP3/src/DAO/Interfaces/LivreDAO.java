@@ -1,4 +1,4 @@
-package DAO;
+package DAO.Interfaces;
 import java.sql.SQLException;
 import java.util.List;
 
