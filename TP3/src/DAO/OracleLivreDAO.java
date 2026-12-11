@@ -34,6 +34,12 @@ public class OracleLivreDAO implements LivreDAO {
 		ids.next();
 		livre.setISBN(ids.getInt(1));
 
+		// TODO : Rajout des exemplaires dans la table
+		OracleExemplaireDAO exemplaireDAO = _factory.getExemplaireDAO();
+		for (int i = 0 ; i < livre.getExemplaires().size() ; i++) {
+			exemplaireDAO.insertExemplaire(livre.getExemplaires().get(i));
+		}
+
 		return true;
 	}
 
