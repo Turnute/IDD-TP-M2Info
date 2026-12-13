@@ -22,7 +22,9 @@ public class OracleExemplaireDAO implements ExemplaireDAO {
 		// Remplir les champs ? de la requête
         cmd.setDouble(1, exemplaire.getPrix());
         cmd.setInt(2, exemplaire.getDuLivre().getISBN());
-        cmd.setInt(3, exemplaire.getEmprunteur().getId());
+        if (exemplaire.getEmprunteur() != null)
+            cmd.setInt(3, exemplaire.getEmprunteur().getId());
+        else cmd.setNull(3, java.sql.Types.INTEGER);
 
         // Exécuter la requête
 		cmd.executeUpdate();
