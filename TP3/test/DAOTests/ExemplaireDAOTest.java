@@ -11,6 +11,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
@@ -93,5 +95,148 @@ public class ExemplaireDAOTest {
         rs = cmd.executeQuery(req);
         assertFalse(rs.next());
         rs.close();
+    }
+
+    @Test
+    void testFindExemplaire() throws SQLException {
+        Livre l = e.getDuLivre();
+        Personne p = e.getEmprunteur();
+
+        // Crée un deuxième livre pour les tests
+        Livre autreLivre = new Livre();
+        autreLivre.setTitre("Livre de test");
+        assertTrue(factory.getLivreDAO().insertLivre(autreLivre));
+
+        // Insère des exemplaires de test
+        Exemplaire e2 = new Exemplaire();
+        e2.setPrix(9.99);
+        e2.setDuLivre(autreLivre);
+        e2.setEmprunteur(p);
+
+        Exemplaire e3 = new Exemplaire();
+        e3.setPrix(9.99);
+        e3.setDuLivre(l);
+
+        Exemplaire e4 = new Exemplaire();
+        e4.setPrix(15.00);
+        e4.setDuLivre(l);
+        e4.setEmprunteur(p);
+
+        assertTrue(exemplaireDAO.insertExemplaire(e));
+        assertTrue(exemplaireDAO.insertExemplaire(e2));
+        assertTrue(exemplaireDAO.insertExemplaire(e3));
+        assertTrue(exemplaireDAO.insertExemplaire(e4));
+
+        // Recherche par ID
+        Exemplaire critere = new Exemplaire();
+        critere.setId(e.getId());
+
+        List<Exemplaire> result = exemplaireDAO.findExemplaire(critere);
+
+        assertEquals(1, result.size());
+        assertEquals(e.getId(), result.get(0).getId());
+        assertEquals(e.getPrix(), result.get(0).getPrix());
+
+        // Vérification du chargement partiel
+        assertNull(result.get(0).getDuLivre());
+        assertNull(result.get(0).getEmprunteur());
+
+        // Recherche par prix uniquement
+        critere = new Exemplaire();
+        critere.setPrix(9.99);
+
+        result = exemplaireDAO.findExemplaire(critere);
+
+        List<Integer> ids = new ArrayList<>();
+        for (Exemplaire ex : result)
+            ids.add(ex.getId());
+
+        assertTrue(ids.contains(e.getId()));
+        assertTrue(ids.contains(e2.getId()));
+        assertTrue(ids.contains(e3.getId()));
+        assertFalse(ids.contains(e4.getId()));
+
+        // Recherche par prix et livre
+        critere = new Exemplaire();
+        critere.setPrix(9.99);
+        critere.setDuLivre(l);
+
+        result = exemplaireDAO.findExemplaire(critere);
+
+        ids.clear();
+        for (Exemplaire ex : result)
+            ids.add(ex.getId());
+
+        assertTrue(ids.contains(e.getId()));
+        assertFalse(ids.contains(e2.getId()));
+        assertTrue(ids.contains(e3.getId()));
+        assertFalse(ids.contains(e4.getId()));
+
+        // Recherche par prix et personne
+        critere = new Exemplaire();
+        critere.setPrix(9.99);
+        critere.setEmprunteur(p);
+
+        result = exemplaireDAO.findExemplaire(critere);
+
+        ids.clear();
+        for (Exemplaire ex : result)
+            ids.add(ex.getId());
+
+        assertTrue(ids.contains(e.getId()));
+        assertTrue(ids.contains(e2.getId()));
+        assertFalse(ids.contains(e3.getId()));
+        assertFalse(ids.contains(e4.getId()));
+
+        // Recherche par livre et personne
+        critere = new Exemplaire();
+        critere.setDuLivre(l);
+        critere.setEmprunteur(p);
+
+        result = exemplaireDAO.findExemplaire(critere);
+
+        ids.clear();
+        for (Exemplaire ex : result)
+            ids.add(ex.getId());
+
+        assertTrue(ids.contains(e.getId()));
+        assertFalse(ids.contains(e2.getId()));
+        assertFalse(ids.contains(e3.getId()));
+        assertTrue(ids.contains(e4.getId()));
+
+        // Recherche par prix, livre et personne
+        critere = new Exemplaire();
+        critere.setPrix(9.99);
+        critere.setDuLivre(l);
+        critere.setEmprunteur(p);
+
+        result = exemplaireDAO.findExemplaire(critere);
+
+        ids.clear();
+        for (Exemplaire ex : result)
+            ids.add(ex.getId());
+
+        assertTrue(ids.contains(e.getId()));
+        assertFalse(ids.contains(e2.getId()));
+        assertFalse(ids.contains(e3.getId()));
+        assertFalse(ids.contains(e4.getId()));
+
+        // Recherche d'un exemplaire inexistant
+        critere = new Exemplaire();
+        critere.setId(-1);
+
+        assertTrue(exemplaireDAO.findExemplaire(critere).isEmpty());
+
+        // Recherche sans critère
+        critere = new Exemplaire();
+
+        assertTrue(exemplaireDAO.findExemplaire(critere).isEmpty());
+
+        // Nettoyage
+        exemplaireDAO.deleteExemplaire(e);
+        exemplaireDAO.deleteExemplaire(e2);
+        exemplaireDAO.deleteExemplaire(e3);
+        exemplaireDAO.deleteExemplaire(e4);
+        factory.getLivreDAO().deleteLivre(autreLivre);
     }
 }

@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import DAO.Interfaces.ExemplaireDAO;
 import Metier.Exemplaire;
@@ -64,4 +66,59 @@ public class OracleExemplaireDAO implements ExemplaireDAO {
 		return cmd.executeUpdate() == 1;
     }
 
+    @Override
+    // Renvoie une liste d'exemplaires selon un critère
+    // Lazy loading : on ne renvoie jamais que les exemplaires sans leur livre ou emprunteur associé
+    public List<Exemplaire> findExemplaire(Exemplaire exemplaire) throws SQLException {
+        List<Exemplaire> result = new ArrayList<>();
+        Connection c = _factory.getConnection();
+        String req;
+
+        // Si on a l'id alors l'exemplaire cherché est unique
+        if(exemplaire.getId() != null) {
+            req = "SELECT * FROM Exemplaire WHERE id = " + exemplaire.getId();
+            PreparedStatement cmd = c.prepareStatement(req);
+            ResultSet rs = cmd.executeQuery();
+
+            // Chargement de l'exemplaire unique
+            if(rs.next()) {
+                Exemplaire e = new Exemplaire();
+                e.setId(rs.getInt("id"));
+                e.setPrix(rs.getDouble("prix"));
+
+                result.add(e);
+            }
+        }
+        else {
+            // Assembler la requête selon les champs renseignés
+            List<String> selectors = new ArrayList<>();
+            if(exemplaire.getPrix() != null)
+                selectors.add(" prix = " + exemplaire.getPrix());
+            if(exemplaire.getDuLivre() != null)
+                selectors.add(" duLivre = " + exemplaire.getDuLivre().getISBN());
+            if(exemplaire.getEmprunteur() != null)
+                selectors.add(" emprunteur = " + exemplaire.getEmprunteur().getId());
+            if(!selectors.isEmpty()) {
+                req = "SELECT * FROM Exemplaire WHERE";
+                req += selectors.getFirst();
+                for(int i = 1 ; i < selectors.size() ; i++)
+                    req += " AND" + selectors.get(i);   // Assembler chaque condition
+
+                PreparedStatement cmd = c.prepareStatement(req);
+                ResultSet rs = cmd.executeQuery();
+
+                // Chargement de chaque exemplaire de la requête
+                while(rs.next()) {
+                    Exemplaire e = new Exemplaire();
+                    e.setId(rs.getInt("id"));
+                    e.setPrix(rs.getDouble("prix"));
+
+                    result.add(e);
+                }
+            }
+
+        }
+
+        return result;
+    }
 }
