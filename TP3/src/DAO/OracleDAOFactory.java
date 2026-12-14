@@ -4,6 +4,9 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.Properties;
 
@@ -52,5 +55,40 @@ public class OracleDAOFactory implements DAOFactory {
 
         return _connection;
 
+    }
+
+    // B-14 : Permet aux utilisateurs de faire des requêtes SQL utilisant des clauses non couvertes par les DAOs
+    // + B-15 : Afficher le résultat à l'écran
+    public ResultSet executeNativeQuery(String query) throws SQLException {
+        // Exécution de la requête
+        Connection c = getConnection();
+        PreparedStatement cmd = c.prepareStatement(query);
+        ResultSet rs = cmd.executeQuery();
+
+        // Données meta de la requête
+        ResultSetMetaData meta = rs.getMetaData();
+        int nbColonnes = meta.getColumnCount();
+
+        // Afficher les noms des colonnes
+        for(int i = 1 ; i <= nbColonnes ; i++) {
+            if(i > 1)
+                System.out.print(", ");
+            System.out.print(meta.getColumnLabel(i));
+        }
+
+        System.out.println();
+        System.out.println("-----------------------");
+
+        // Affichage du résultat
+        while(rs.next()) { // Ligne par ligne
+            for (int i = 1; i <= nbColonnes; i++) {
+                if (i > 1) System.out.print(", ");
+                System.out.print(rs.getString(i));
+            }
+            System.out.println();
+        }
+
+        cmd.close();
+        return rs;
     }
 }

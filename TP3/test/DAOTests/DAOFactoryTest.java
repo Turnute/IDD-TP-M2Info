@@ -31,4 +31,15 @@ public class DAOFactoryTest {
         OracleDAOFactory autreFactory = new OracleDAOFactory();
         assertSame(connexion, autreFactory.getConnection());
     }
+
+    @Test
+    void testExecuteNativeQuery() throws SQLException {
+        // Requête SQL simple
+        String query = "SELECT isbn, titre FROM Livre ORDER BY titre";
+        factory.executeNativeQuery(query);
+
+        // Requête avec GROUP BY et HAVING.
+        query = "SELECT titre, COUNT(*) FROM Livre GROUP BY titre HAVING COUNT(*) >= 1";
+        factory.executeNativeQuery(query);
+    }
 }
