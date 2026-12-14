@@ -66,6 +66,17 @@ public class OracleExemplaireDAO implements ExemplaireDAO {
 		return cmd.executeUpdate() == 1;
     }
 
+    // Supprimer tous les exemplaires référençant le livre
+    public boolean deleteFromLivre(Integer ISBN) throws SQLException {
+        Connection c = _factory.getConnection();
+		String request = "DELETE FROM Exemplaire WHERE duLivre = ?";
+		PreparedStatement cmdEx = c.prepareStatement(request);
+
+		cmdEx.setInt(1, ISBN);
+        
+		return cmdEx.executeUpdate() == 1;
+    }
+
     @Override
     // Renvoie une liste d'exemplaires selon un critère
     // Lazy loading : on ne renvoie jamais que les exemplaires sans leur livre ou emprunteur associé

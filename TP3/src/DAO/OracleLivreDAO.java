@@ -57,6 +57,7 @@ public class OracleLivreDAO implements LivreDAO {
 		if(!livre.getExemplaires().isEmpty()) {
 			OracleExemplaireDAO exemplaireDAO = (OracleExemplaireDAO) _factory.getExemplaireDAO();
 			for (Exemplaire e : livre.getExemplaires()) {
+				e.setDuLivre(livre);
 				exemplaireDAO.insertExemplaire(e);
 			}
 		}
@@ -98,13 +99,8 @@ public class OracleLivreDAO implements LivreDAO {
 
 		cmd.setInt(1, livre.getISBN());
 
-		// Supprimer les exemplaires associés au livre
-		if(!livre.getExemplaires().isEmpty()) {
-			OracleExemplaireDAO exemplaireDAO = (OracleExemplaireDAO) _factory.getExemplaireDAO();
-			for (Exemplaire e : livre.getExemplaires()) {
-				exemplaireDAO.deleteExemplaire(e);
-			}
-		}
+		// Supprimer les exemplaires référençant le livre
+		_factory.getExemplaireDAO().deleteFromLivre(livre.getISBN());
 
 		return cmd.executeUpdate() == 1;
 	}
