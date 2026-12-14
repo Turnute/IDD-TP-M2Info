@@ -161,26 +161,29 @@ public class OracleLivreDAO implements LivreDAO {
 	// B-11 : Renvoie une liste de livres selon un critère
 	public List<Livre> findLivres(Livre livre) throws SQLException {
 		List<Livre> result = new ArrayList<>();
+        Connection c = _factory.getConnection();
+        String req;
 
-		if (livre.getISBN() != null) {
-			Livre l = loadLivre(livre.getISBN());
-			if (l != null)
-				result.add(l);
-		}
-		else if (livre.getTitre() != null) {
-			Connection c = _factory.getConnection();
-			String req = "SELECT * FROM Livre WHERE Titre = ?";
-			PreparedStatement cmd = c.prepareStatement(req);
-			cmd.setString(1, livre.getTitre());
+		// Assembler la requête selon les champs renseignés
+		List<String> selectors = new ArrayList<>();
+        if(livre.getISBN() != null)
+            selectors.add(" ISBN = " + livre.getISBN());
+        if(livre.getTitre() != null)
+			selectors.add(" Titre = '" + livre.getTitre() + "'");
 
-			ResultSet rs = cmd.executeQuery();
+        if(!selectors.isEmpty()) {
+            req = "SELECT * FROM Livre WHERE";
+            req += selectors.getFirst();
+            for(int i = 1 ; i < selectors.size() ; i++)
+                req += " AND" + selectors.get(i);   // Assembler chaque condition
 
-			while(rs.next())
-				result.add(loadLivre(rs.getInt("ISBN")));
+            PreparedStatement cmd = c.prepareStatement(req);
+            ResultSet rs = cmd.executeQuery();
 
-			rs.close();
-			cmd.close();
-		}
+            // Chargement de chaque Livre de la requête
+            while(rs.next())
+                result.add(loadLivre(rs.getInt("ISBN")));	// Permet de charger les livres avec leurs exemplaires, plus lourd en requêtes SQL que du lazy loading
+        }
 
 		return result;
 	}
