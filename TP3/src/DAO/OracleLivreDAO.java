@@ -159,7 +159,6 @@ public class OracleLivreDAO implements LivreDAO {
 
 	@Override
 	// B-11 : Renvoie une liste de livres selon un critère
-	// Lazy loading sur le critère titre : on récupère pas les exemplaires
 	public List<Livre> findLivres(Livre livre) throws SQLException {
 		List<Livre> result = new ArrayList<>();
 
@@ -176,13 +175,8 @@ public class OracleLivreDAO implements LivreDAO {
 
 			ResultSet rs = cmd.executeQuery();
 
-			while(rs.next()) {
-				Livre l = new Livre();
-				l.setISBN(rs.getInt("ISBN"));
-				l.setTitre(rs.getString("Titre"));
-
-				result.add(l);
-			}
+			while(rs.next())
+				result.add(loadLivre(rs.getInt("ISBN")));
 
 			rs.close();
 			cmd.close();
@@ -193,7 +187,6 @@ public class OracleLivreDAO implements LivreDAO {
 
 	@Override
 	// B13 : Renvoie une liste de livre selon une condition SQL
-	// Lazy loading : on ne récupère pas la liste d'exemplaires
 	public List<Livre> findLivres(String conditions) throws SQLException {
 		List<Livre> result = new ArrayList<>();
 		Connection c = _factory.getConnection();
@@ -201,13 +194,8 @@ public class OracleLivreDAO implements LivreDAO {
 		PreparedStatement cmd = c.prepareStatement(req);
 		ResultSet rs = cmd.executeQuery();
 
-		while(rs.next()) {
-			Livre l = new Livre();
-			l.setISBN(rs.getInt("ISBN"));
-			l.setTitre(rs.getString("Titre"));
-
-			result.add(l);
-		}
+		while(rs.next())
+			result.add(loadLivre(rs.getInt("ISBN")));
 
 		rs.close();
 		cmd.close();
