@@ -88,7 +88,7 @@ public class LivreDAOTest {
         l.setTitre("L'imparfait gentilhomme");
         l.removeExemplaire(e2);
         l.addExemplaire(e3);
-        livreDAO.updateLivre(l);
+        assertTrue(livreDAO.updateLivre(l));
 
         // Vérifier que le titre a été modifié
         rs = cmd.executeQuery(reqLivre);
@@ -96,7 +96,7 @@ public class LivreDAOTest {
         assertEquals(l.getTitre(), rs.getString("titre"));
         rs.close();
 
-        // Vérifier que seul e1 est encore associé au livre
+        // Vérifier que e2 a été supprimé et e3 ajouté
         rs = cmd.executeQuery(reqEx);
         assertTrue(rs.next());
         assertEquals(9.99, rs.getDouble("prix"), 0.001);
