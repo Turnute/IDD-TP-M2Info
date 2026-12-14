@@ -35,7 +35,7 @@ public class OracleDAOFactory implements DAOFactory {
 
     // Méthode de connexion à la BD Oracle
     public Connection getConnection() throws SQLException {
-        if (_connection == null) {
+        if (_connection == null || _connection.isClosed()) {
             Properties config = new Properties();   // Configuration nécessaire à la connexion
 
             // Charge le fichier de config
@@ -57,38 +57,43 @@ public class OracleDAOFactory implements DAOFactory {
 
     }
 
+    // Méthode de fermeture de la connexion à la BD Oracle
+    public void closeConnection() throws SQLException {
+    if (_connection != null) {
+        _connection.close();
+        _connection = null;
+    }
+}
+
     // B-14 : Permet aux utilisateurs de faire des requêtes SQL utilisant des clauses non couvertes par les DAOs
     // + B-15 : Afficher le résultat à l'écran
-    public ResultSet executeNativeQuery(String query) throws SQLException {
+    public void executeNativeQuery(String query) throws SQLException {
         // Exécution de la requête
         Connection c = getConnection();
         PreparedStatement cmd = c.prepareStatement(query);
-        ResultSet rs = cmd.executeQuery();
+        try( ResultSet rs = cmd.executeQuery()) {
+            // Données meta de la requête
+            ResultSetMetaData meta = rs.getMetaData();
+            int nbColonnes = meta.getColumnCount();
 
-        // Données meta de la requête
-        ResultSetMetaData meta = rs.getMetaData();
-        int nbColonnes = meta.getColumnCount();
-
-        // Afficher les noms des colonnes
-        for(int i = 1 ; i <= nbColonnes ; i++) {
-            if(i > 1)
-                System.out.print(", ");
-            System.out.print(meta.getColumnLabel(i));
-        }
-
-        System.out.println();
-        System.out.println("-----------------------");
-
-        // Affichage du résultat
-        while(rs.next()) { // Ligne par ligne
-            for (int i = 1; i <= nbColonnes; i++) {
-                if (i > 1) System.out.print(", ");
-                System.out.print(rs.getString(i));
+            // Afficher les noms des colonnes
+            for(int i = 1 ; i <= nbColonnes ; i++) {
+                if(i > 1)
+                    System.out.print(", ");
+                System.out.print(meta.getColumnLabel(i));
             }
-            System.out.println();
-        }
 
-        cmd.close();
-        return rs;
+            System.out.println();
+            System.out.println("-----------------------");
+
+            // Affichage du résultat
+            while(rs.next()) { // Ligne par ligne
+                for (int i = 1; i <= nbColonnes; i++) {
+                    if (i > 1) System.out.print(", ");
+                    System.out.print(rs.getString(i));
+                }
+                System.out.println();
+            }
+        }
     }
 }
