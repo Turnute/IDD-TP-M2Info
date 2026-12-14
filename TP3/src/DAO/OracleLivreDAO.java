@@ -77,7 +77,12 @@ public class OracleLivreDAO implements LivreDAO {
 		if(!livre.getExemplaires().isEmpty()) {
 			OracleExemplaireDAO exemplaireDAO = (OracleExemplaireDAO) _factory.getExemplaireDAO();
 			for (Exemplaire e : livre.getExemplaires()) {
-				exemplaireDAO.updateExemplaire(e);
+				e.setDuLivre(livre);
+				
+				// Insertion ou update selon si l'exemplaire a déjà été chargé ou non
+				if(e.getId() == null)
+					exemplaireDAO.insertExemplaire(e);
+				else exemplaireDAO.updateExemplaire(e);
 			}
 		}
 		cleanLivreEx(livre);

@@ -54,8 +54,10 @@ public class LivreDAOTest {
 
         Exemplaire e1 = new Exemplaire();
         Exemplaire e2 = new Exemplaire();
+        Exemplaire e3 = new Exemplaire();
         e1.setPrix(9.99);
         e2.setPrix(10.00);
+        e3.setPrix(10.01);
         e1.setDuLivre(l);
         e2.setDuLivre(l);
         l.addExemplaire(e1);
@@ -85,6 +87,7 @@ public class LivreDAOTest {
         // UPDATE
         l.setTitre("L'imparfait gentilhomme");
         l.removeExemplaire(e2);
+        l.addExemplaire(e3);
         livreDAO.updateLivre(l);
 
         // Vérifier que le titre a été modifié
@@ -97,6 +100,8 @@ public class LivreDAOTest {
         rs = cmd.executeQuery(reqEx);
         assertTrue(rs.next());
         assertEquals(9.99, rs.getDouble("prix"), 0.001);
+        assertTrue(rs.next());
+        assertEquals(10.01, rs.getDouble("prix"), 0.001);
         assertFalse(rs.next());
         rs.close();
 
@@ -118,7 +123,11 @@ public class LivreDAOTest {
 
     @Test
     void testLoadLivre() throws SQLException {
-        // Insère le livre
+        // Insère le livre avec un exemplaire
+        Exemplaire e = new Exemplaire();
+        e.setPrix(12.50);
+        e.setDuLivre(l);
+        l.addExemplaire(e);
         assertTrue(livreDAO.insertLivre(l));
 
         // Charge le livre depuis la BD
@@ -128,12 +137,11 @@ public class LivreDAOTest {
         assertNotNull(livreCharge);
         assertEquals(l.getISBN(), livreCharge.getISBN());
         assertEquals(l.getTitre(), livreCharge.getTitre());
-        assertTrue(livreCharge.getExemplaires().isEmpty());
+        assertEquals(1, livreCharge.getExemplaires().size());
+        assertEquals(12.50, livreCharge.getExemplaires().get(0).getPrix(), 0.001);
 
         // Vérifie l'échec du chargement d'un livre inexistant
         assertNull(livreDAO.loadLivre(-1));
-
-        // TODO : test loadLivre avec exemplaires et personnes existants dans la bd
 
         // Nettoyage
         livreDAO.deleteLivre(l);
