@@ -10,4 +10,5 @@ public interface LivreDAO {
     abstract boolean deleteLivre(Livre livre) throws SQLException;
     abstract Livre loadLivre(Integer isbn) throws SQLException;
     abstract List<Livre> findLivres(Livre livre) throws SQLException;
+    abstract List<Livre> findLivres(String conditions) throws SQLException;
 }

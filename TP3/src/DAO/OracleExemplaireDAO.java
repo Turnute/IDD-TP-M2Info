@@ -69,7 +69,7 @@ public class OracleExemplaireDAO implements ExemplaireDAO {
     @Override
     // Renvoie une liste d'exemplaires selon un critère
     // Lazy loading : on ne renvoie jamais que les exemplaires sans leur livre ou emprunteur associé
-    public List<Exemplaire> findExemplaire(Exemplaire exemplaire) throws SQLException {
+    public List<Exemplaire> findExemplaires(Exemplaire exemplaire) throws SQLException {
         List<Exemplaire> result = new ArrayList<>();
         Connection c = _factory.getConnection();
         String req;

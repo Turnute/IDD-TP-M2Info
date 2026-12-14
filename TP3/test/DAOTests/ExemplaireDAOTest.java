@@ -98,7 +98,7 @@ public class ExemplaireDAOTest {
     }
 
     @Test
-    void testFindExemplaire() throws SQLException {
+    void testFindExemplaires() throws SQLException {
         Livre l = e.getDuLivre();
         Personne p = e.getEmprunteur();
 
@@ -131,7 +131,7 @@ public class ExemplaireDAOTest {
         Exemplaire critere = new Exemplaire();
         critere.setId(e.getId());
 
-        List<Exemplaire> result = exemplaireDAO.findExemplaire(critere);
+        List<Exemplaire> result = exemplaireDAO.findExemplaires(critere);
 
         assertEquals(1, result.size());
         assertEquals(e.getId(), result.get(0).getId());
@@ -145,7 +145,7 @@ public class ExemplaireDAOTest {
         critere = new Exemplaire();
         critere.setPrix(9.99);
 
-        result = exemplaireDAO.findExemplaire(critere);
+        result = exemplaireDAO.findExemplaires(critere);
 
         List<Integer> ids = new ArrayList<>();
         for (Exemplaire ex : result)
@@ -161,7 +161,7 @@ public class ExemplaireDAOTest {
         critere.setPrix(9.99);
         critere.setDuLivre(l);
 
-        result = exemplaireDAO.findExemplaire(critere);
+        result = exemplaireDAO.findExemplaires(critere);
 
         ids.clear();
         for (Exemplaire ex : result)
@@ -177,7 +177,7 @@ public class ExemplaireDAOTest {
         critere.setPrix(9.99);
         critere.setEmprunteur(p);
 
-        result = exemplaireDAO.findExemplaire(critere);
+        result = exemplaireDAO.findExemplaires(critere);
 
         ids.clear();
         for (Exemplaire ex : result)
@@ -193,7 +193,7 @@ public class ExemplaireDAOTest {
         critere.setDuLivre(l);
         critere.setEmprunteur(p);
 
-        result = exemplaireDAO.findExemplaire(critere);
+        result = exemplaireDAO.findExemplaires(critere);
 
         ids.clear();
         for (Exemplaire ex : result)
@@ -210,7 +210,7 @@ public class ExemplaireDAOTest {
         critere.setDuLivre(l);
         critere.setEmprunteur(p);
 
-        result = exemplaireDAO.findExemplaire(critere);
+        result = exemplaireDAO.findExemplaires(critere);
 
         ids.clear();
         for (Exemplaire ex : result)
@@ -225,12 +225,12 @@ public class ExemplaireDAOTest {
         critere = new Exemplaire();
         critere.setId(-1);
 
-        assertTrue(exemplaireDAO.findExemplaire(critere).isEmpty());
+        assertTrue(exemplaireDAO.findExemplaires(critere).isEmpty());
 
         // Recherche sans critère
         critere = new Exemplaire();
 
-        assertTrue(exemplaireDAO.findExemplaire(critere).isEmpty());
+        assertTrue(exemplaireDAO.findExemplaires(critere).isEmpty());
 
         // Nettoyage
         exemplaireDAO.deleteExemplaire(e);

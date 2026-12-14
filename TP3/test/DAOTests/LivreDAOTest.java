@@ -180,4 +180,28 @@ public class LivreDAOTest {
         livreDAO.deleteLivre(l);
     }
     
+    @Test
+    void testFindLivresConditions() throws SQLException {
+        // Insère le livre
+        assertTrue(livreDAO.insertLivre(l));
+
+        // Recherche avec LIKE
+        List<Livre> result = livreDAO.findLivres("titre LIKE 'Le parfait%' AND ISBN = " + l.getISBN());
+        assertEquals(1, result.size());
+        assertEquals(l.getISBN(), result.get(0).getISBN());
+
+        // Recherche avec des inégalités
+        result = livreDAO.findLivres("ISBN >= " + l.getISBN() + " AND ISBN <= " + l.getISBN());
+
+        assertEquals(1, result.size());
+        assertEquals(l.getISBN(), result.get(0).getISBN());
+
+        // Recherche avec une condition non satisfaite
+        result = livreDAO.findLivres("ISBN = " + l.getISBN() + " AND titre LIKE 'DaVinci%'");
+
+        assertTrue(result.isEmpty());
+
+        // Nettoyage
+        livreDAO.deleteLivre(l);
+    }
 }
