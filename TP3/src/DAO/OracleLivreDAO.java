@@ -172,6 +172,7 @@ public class OracleLivreDAO implements LivreDAO {
 
 	@Override
 	// B-11 : Renvoie une liste de livres selon un critère
+	// Chargement complet des livres avec leurs exemplaires
 	public List<Livre> findLivres(Livre livre) throws SQLException {
 		List<Livre> result = new ArrayList<>();
         Connection c = _factory.getConnection();

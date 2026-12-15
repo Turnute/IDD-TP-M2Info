@@ -97,22 +97,49 @@ public class OracleExemplaireDAO implements ExemplaireDAO {
 
         // Assembler la requête selon les champs renseignés
         List<String> selectors = new ArrayList<>();
-        if(exemplaire.getId() != null)
-            selectors.add(" id = " + exemplaire.getId());
-        if(exemplaire.getPrix() != null)
-            selectors.add(" prix = " + exemplaire.getPrix());
-        if(exemplaire.getDuLivre() != null)
-            selectors.add(" duLivre = " + exemplaire.getDuLivre().getISBN());
-        if(exemplaire.getEmprunteur() != null)
-            selectors.add(" emprunteur = " + exemplaire.getEmprunteur().getId());
+        List<Object> params = new ArrayList<>();
+        if(exemplaire.getId() != null) {
+            selectors.add(" E.id = ?");
+            params.add(exemplaire.getId());
+        }
+        if(exemplaire.getPrix() != null) {
+            selectors.add(" E.prix = ?");
+            params.add(exemplaire.getPrix());
+        }
+        if(exemplaire.getDuLivre() != null) {
+            if(exemplaire.getDuLivre().getISBN() != null) {
+                selectors.add(" E.duLivre = ?");
+                params.add(exemplaire.getDuLivre().getISBN());
+            }
+            if(exemplaire.getDuLivre().getTitre() != null) {
+                selectors.add(" L.Titre = ?");
+                params.add(exemplaire.getDuLivre().getTitre());
+            }
+        }
+        if(exemplaire.getEmprunteur() != null) {
+            if(exemplaire.getEmprunteur().getId() != null) {
+                selectors.add(" E.emprunteur = ?");
+                params.add(exemplaire.getEmprunteur().getId());
+            }
+            if(exemplaire.getEmprunteur().getNom() != null) {
+                selectors.add(" P.nom = ?");
+                params.add(exemplaire.getEmprunteur().getNom());
+            }
+            if(exemplaire.getEmprunteur().getPrenom() != null) {
+                selectors.add(" P.prenom = ?");
+                params.add(exemplaire.getEmprunteur().getPrenom());
+            }
+        }
         
         if(!selectors.isEmpty()) {
-            req = "SELECT * FROM Exemplaire WHERE";
-            req += selectors.getFirst();
-            for(int i = 1 ; i < selectors.size() ; i++)
-                req += " AND" + selectors.get(i);   // Assembler chaque condition
+            req = "SELECT E.* FROM Exemplaire E "
+            + "JOIN Livre L ON E.duLivre = L.ISBN "
+            + "LEFT JOIN Personne P ON E.emprunteur = P.id WHERE";
+            req += String.join(" AND", selectors);   // Assembler chaque condition
 
             try(PreparedStatement cmd = c.prepareStatement(req)) {
+                for(int i = 0 ; i < params.size() ; i++)
+                    cmd.setObject(i+1, params.get(i));
                 ResultSet rs = cmd.executeQuery();
 
                 // Chargement de chaque exemplaire de la requête

@@ -221,6 +221,21 @@ public class ExemplaireDAOTest {
         assertFalse(ids.contains(e3.getId()));
         assertFalse(ids.contains(e4.getId()));
 
+        // Recherche par titre du livre
+        critere = new Exemplaire();
+        Livre livreCritere = new Livre();
+        livreCritere.setTitre(autreLivre.getTitre());
+        critere.setDuLivre(livreCritere);
+
+        result = exemplaireDAO.findExemplaires(critere);
+
+        ids.clear();
+        for (Exemplaire ex : result)
+            ids.add(ex.getId());
+
+        assertTrue(ids.contains(e2.getId()));
+        assertFalse(ids.contains(e.getId()));
+
         // Recherche d'un exemplaire inexistant
         critere = new Exemplaire();
         critere.setId(-1);
