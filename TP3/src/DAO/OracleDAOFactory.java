@@ -16,7 +16,7 @@ import DAO.Interfaces.PersonneDAO;
 
 public class OracleDAOFactory implements DAOFactory {
     private static Connection _connection;   // Token de connexion à la BD Oracle
-    private String _propertiesPath = "TP3/db.properties"; // Chemin d'accès au fichier properties (à changer selon la config utilisateur)
+    private static final String PROPERTIES_PATH = "TP3/db.properties"; // Chemin d'accès au fichier properties (à changer selon la config utilisateur)
 
     @Override
     public OracleLivreDAO getLivreDAO() {
@@ -39,10 +39,10 @@ public class OracleDAOFactory implements DAOFactory {
             Properties config = new Properties();   // Configuration nécessaire à la connexion
 
             // Charge le fichier de config
-            try (FileInputStream file = new FileInputStream(_propertiesPath)) {
+            try (FileInputStream file = new FileInputStream(PROPERTIES_PATH)) {
                 config.load(file);
             } catch (IOException e) {
-                throw new SQLException("Impossible de lire " + _propertiesPath, e);
+                throw new SQLException("Impossible de lire " + PROPERTIES_PATH, e);
             }
 
             // Crée la connexion avec le fichier chargé
@@ -71,7 +71,7 @@ public class OracleDAOFactory implements DAOFactory {
         // Exécution de la requête
         Connection c = getConnection();
         PreparedStatement cmd = c.prepareStatement(query);
-        try( ResultSet rs = cmd.executeQuery()) {
+        try(ResultSet rs = cmd.executeQuery()) {
             // Données meta de la requête
             ResultSetMetaData meta = rs.getMetaData();
             int nbColonnes = meta.getColumnCount();
