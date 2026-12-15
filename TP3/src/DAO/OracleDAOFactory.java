@@ -59,19 +59,21 @@ public class OracleDAOFactory implements DAOFactory {
 
     // Méthode de fermeture de la connexion à la BD Oracle
     public void closeConnection() throws SQLException {
-    if (_connection != null) {
-        _connection.close();
-        _connection = null;
+        if (_connection != null) {
+            _connection.close();
+            _connection = null;
+        }
     }
-}
 
     // B-14 : Permet aux utilisateurs de faire des requêtes SQL utilisant des clauses non couvertes par les DAOs
     // + B-15 : Afficher le résultat à l'écran
     public void executeNativeQuery(String query) throws SQLException {
         // Exécution de la requête
         Connection c = getConnection();
-        PreparedStatement cmd = c.prepareStatement(query);
-        try(ResultSet rs = cmd.executeQuery()) {
+        try(
+            PreparedStatement cmd = c.prepareStatement(query);
+            ResultSet rs = cmd.executeQuery()
+        ) {
             // Données meta de la requête
             ResultSetMetaData meta = rs.getMetaData();
             int nbColonnes = meta.getColumnCount();

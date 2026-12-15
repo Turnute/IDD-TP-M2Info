@@ -8,7 +8,7 @@ import org.junit.platform.suite.api.Suite;
         DAOFactoryTest.class,
         ExemplaireDAOTest.class,
         LivreDAOTest.class,
-        ExemplaireDAOTest.class
+        PersonneDAOTest.class
 })
 
 public class AllDAOTests {

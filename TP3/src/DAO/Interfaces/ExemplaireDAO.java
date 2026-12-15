@@ -9,6 +9,6 @@ public interface ExemplaireDAO {
     abstract boolean insertExemplaire(Exemplaire exemplaire) throws SQLException;
     abstract boolean updateExemplaire(Exemplaire exemplaire) throws SQLException;
     abstract boolean deleteExemplaire(Exemplaire exemplaire) throws SQLException;
-    abstract boolean deleteFromLivre(Integer ISBN) throws SQLException;
+    abstract void deleteFromLivre(Integer ISBN) throws SQLException;
     abstract List<Exemplaire> findExemplaires(Exemplaire exemplaire) throws SQLException;
 }

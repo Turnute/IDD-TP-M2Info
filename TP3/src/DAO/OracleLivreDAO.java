@@ -185,10 +185,7 @@ public class OracleLivreDAO implements LivreDAO {
 			selectors.add(" Titre = '" + livre.getTitre() + "'");
 
         if(!selectors.isEmpty()) {
-            req = "SELECT * FROM Livre WHERE";
-            req += selectors.getFirst();
-            for(int i = 1 ; i < selectors.size() ; i++)
-                req += " AND" + selectors.get(i);   // Assembler chaque condition
+            req = "SELECT * FROM Livre WHERE" + String.join(" AND", selectors);  // Assembler chaque condition
 
             try(PreparedStatement cmd = c.prepareStatement(req)) {
 				ResultSet rs = cmd.executeQuery();

@@ -77,18 +77,14 @@ public class OracleExemplaireDAO implements ExemplaireDAO {
     }
 
     // Supprimer tous les exemplaires référençant le livre
-    public boolean deleteFromLivre(Integer ISBN) throws SQLException {
+    public void deleteFromLivre(Integer ISBN) throws SQLException {
         Connection c = _factory.getConnection();
 		String request = "DELETE FROM Exemplaire WHERE duLivre = ?";
 
-        boolean result = false;
-
 		try(PreparedStatement cmd = c.prepareStatement(request)) {
 		    cmd.setInt(1, ISBN);
-            result = cmd.executeUpdate() == 1;
+            cmd.executeUpdate();
         }
-
-		return result;
     }
 
     @Override
