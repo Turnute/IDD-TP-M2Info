@@ -179,15 +179,24 @@ public class OracleLivreDAO implements LivreDAO {
 
 		// Assembler la requête selon les champs renseignés
 		List<String> selectors = new ArrayList<>();
-        if(livre.getISBN() != null)
-            selectors.add(" ISBN = " + livre.getISBN());
-        if(livre.getTitre() != null)
-			selectors.add(" Titre = '" + livre.getTitre() + "'");
+		List<Object> params = new ArrayList<>();
+        if(livre.getISBN() != null) {
+			selectors.add(" ISBN = ?");
+			params.add(livre.getISBN());
+		}
+        if(livre.getTitre() != null) {
+			selectors.add(" Titre = ?");
+			params.add(livre.getTitre());
+		}
 
         if(!selectors.isEmpty()) {
             req = "SELECT * FROM Livre WHERE" + String.join(" AND", selectors);  // Assembler chaque condition
 
             try(PreparedStatement cmd = c.prepareStatement(req)) {
+				// Remplir les ? avec les params enregistrés
+				for(int i = 0 ; i < params.size() ; i++)
+					cmd.setObject(i+1, params.get(i));
+
 				ResultSet rs = cmd.executeQuery();
 
 				// Chargement de chaque Livre de la requête
