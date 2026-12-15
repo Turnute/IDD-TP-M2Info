@@ -17,19 +17,19 @@ public class OraclePersonneDAO implements PersonneDAO {
     public boolean insertPersonne(Personne personne) throws SQLException {
 		Connection c = _factory.getConnection();
 		String request = "INSERT INTO Personne (id, nom, prenom) VALUES (SEQ_Personne.NEXTVAL, ?, ?)";
-		PreparedStatement cmd = c.prepareStatement(request, new String[]{"id"});
+		try(PreparedStatement cmd = c.prepareStatement(request, new String[]{"id"})) {
+			// Remplir le champ ? de la requête
+			cmd.setString(1, personne.getNom());
+			cmd.setString(2, personne.getPrenom());
 
-		// Remplir le champ ? de la requête
-		cmd.setString(1, personne.getNom());
-        cmd.setString(2, personne.getPrenom());
+			// Exécuter la requête
+			cmd.executeUpdate();
 
-		// Exécuter la requête
-		cmd.executeUpdate();
-
-		// Récupérer l'ID auto-générée par la séquence de la table
-		ResultSet ids = cmd.getGeneratedKeys();
-		ids.next();
-		personne.setId(ids.getInt(1));
+			// Récupérer l'ID auto-générée par la séquence de la table
+			ResultSet ids = cmd.getGeneratedKeys();
+			ids.next();
+			personne.setId(ids.getInt(1));
+		}
 
 		return true;
     }
@@ -38,24 +38,34 @@ public class OraclePersonneDAO implements PersonneDAO {
     public boolean updatePersonne(Personne personne) throws SQLException {
 		Connection c = _factory.getConnection();
 		String request = "UPDATE Personne SET Nom = ?, Prenom = ? WHERE id = ?";
-		PreparedStatement cmd = c.prepareStatement(request);
 
-		cmd.setString(1, personne.getNom());
-        cmd.setString(2, personne.getPrenom());
-		cmd.setInt(3, personne.getId());
+		boolean result = false;
 
-		return cmd.executeUpdate() == 1;
+		try(PreparedStatement cmd = c.prepareStatement(request)) {
+
+			cmd.setString(1, personne.getNom());
+			cmd.setString(2, personne.getPrenom());
+			cmd.setInt(3, personne.getId());
+
+			result = cmd.executeUpdate() == 1;
+		}
+
+		return result;
     }
 
     @Override
     public boolean deletePersonne(Personne personne) throws SQLException {
 		Connection c = _factory.getConnection();
 		String request = "DELETE FROM Personne WHERE id = ?";
-		PreparedStatement cmd = c.prepareStatement(request);
 
-		cmd.setInt(1, personne.getId());
+		boolean result = false;
 
-		return cmd.executeUpdate() == 1;
+		try(PreparedStatement cmd = c.prepareStatement(request)) {
+			cmd.setInt(1, personne.getId());
+
+			result = cmd.executeUpdate() == 1;
+		}
+		return result;
     }
 
 }
