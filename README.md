@@ -1,14 +1,12 @@
 # TP d’IDD — M2 Informatique
 
-Travaux pratiques d’IDD réalisés à l’Université de Poitiers, en SQL et PL/SQL sous Oracle.
+Travaux pratiques d’IDD réalisés à l’Université de Poitiers, en SQL et PL/SQL sous Oracle ainsi qu'en Java.
 
 ## Contenu
 
 - `TP1` : requêtes, contraintes et déclencheurs ; manipulation d’arbres binaires de recherche.
 - `TP2` : modèle relationnel-objet.
 - `TP3` : Design Pattern DAO
-
-Le dépôt sera complété au fil des TP.
 
 ## Ressources du cours
 
